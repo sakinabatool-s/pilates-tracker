@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilates Hour Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF8F4;
+    --warm-white: #FFFFFF;
+    --stone: #E8E4DC;
+    --taupe: #C4BDB0;
+    --brown: #8B7D6B;
+    --dark: #2C2520;
+    --accent: #7A6552;
+    --sage: #9CAF96;
+    --text: #3D3530;
+    --muted: #8B7D6B;
+    --border: #E0DAD0;
+    --success: #9CAF96;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  header {
+    background: var(--dark);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--taupe);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-btn {
+    padding: 8px 18px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--taupe);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: var(--cream); }
+  .nav-btn.active { background: var(--accent); border-color: var(--accent); color: var(--cream); }
+  main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+  /* Dashboard */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+  .stat-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem;
+  }
+  .stat-card.total {
+    background: var(--dark);
+    border-color: var(--dark);
+  }
+  .stat-card.total .stat-val { color: var(--cream); }
+  .stat-card.total .stat-lbl { color: var(--taupe); }
+  .stat-card.total .stat-sessions { color: var(--brown); }
+  .stat-lbl {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    color: var(--dark);
+    line-height: 1;
+  }
+  .stat-sessions {
+    font-size: 11px;
+    color: var(--taupe);
+    margin-top: 4px;
+  }
+
+  /* Table */
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .add-btn {
+    padding: 9px 20px;
+    background: var(--dark);
+    color: var(--cream);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .add-btn:hover { background: var(--accent); }
+  .form-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus { border-color: var(--accent); }
+  .form-actions { display: flex; gap: 8px; align-items: center; }
+  .save-btn {
+    padding: 9px 24px;
+    background: var(--accent);
+    color: var(--cream);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .save-btn:hover { background: var(--dark); }
+  .cancel-btn {
+    padding: 9px 16px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .cancel-btn:hover { background: var(--stone); }
+  .table-wrap {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--stone);
+    font-weight: 400;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--cream); }
+  .cat-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    background: var(--stone);
+    color: var(--accent);
+  }
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--taupe);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    line-height: 1;
+  }
+  .del-btn:hover { color: #c0392b; background: #fff0f0; }
+  .hidden { display: none; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-btn {
+    padding: 5px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .filter-btn:hover { background: var(--stone); }
+  .filter-btn.active { background: var(--dark); color: var(--cream); border-color: var(--dark); }
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--taupe);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">Hour Tracker</div>
+    <div class="header-sub">Pilates Apprentice Log</div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="setTab('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="setTab('teaching')">Teaching</button>
+    <button class="nav-btn" onclick="setTab('practice')">Practice</button>
+  </nav>
+</header>
+
+<main>
+  <div id="dashboard-tab"></div>
+  <div id="teaching-tab" class="hidden"></div>
+  <div id="practice-tab" class="hidden"></div>
+</main>
+
+<script>
+const TEACHING_CATS = ['Private Classes', 'Group Reformer', 'Assistant Teaching', 'Observation'];
+const PRACTICE_CATS = ['Reformer', 'Mat', 'Cadillac', 'Wunda Chair'];
+
+function fmt12(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'pm' : 'am';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+function calcHours(start, end) {
+  if (!start || !end) return 1;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  const diff = (eh * 60 + em - sh * 60 - sm) / 60;
+  return diff > 0 ? parseFloat(diff.toFixed(2)) : 1;
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  const dt = new Date(y, m - 1, day);
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function loadData() {
+  try {
+    const t = localStorage.getItem('pilates_teaching');
+    const p = localStorage.getItem('pilates_practice');
+    return {
+      teaching: t ? JSON.parse(t) : [],
+      practice: p ? JSON.parse(p) : []
+    };
+  } catch(e) { return { teaching: [], practice: [] }; }
+}
+
+function saveData() {
+  localStorage.setItem('pilates_teaching', JSON.stringify(state.teaching));
+  localStorage.setItem('pilates_practice', JSON.stringify(state.practice));
+}
+
+const SEED_TEACHING = [];
+const SEED_PRACTICE = [];
+
+const obsRaw = [
+  ['2025-11-04','18:00','19:00'],['2025-11-11','18:00','19:00'],
+  ['2025-11-16','11:00','12:00'],['2025-11-17','17:30','18:30'],
+  ['2025-12-08','18:30','19:30'],['2025-12-09','18:00','19:00'],
+  ['2025-12-10','17:30','18:30'],['2025-12-15','18:30','19:30'],
+  ['2025-12-16','17:00','18:00'],['2025-12-16','18:00','19:00'],
+  ['2025-12-18','17:30','18:30'],['2025-12-18','18:30','19:30'],
+  ['2025-12-22','18:30','19:30'],['2025-12-23','17:00','18:00'],
+  ['2025-12-23','18:00','19:00'],['2025-12-28','10:00','11:00'],
+  ['2025-12-29','17:30','18:30'],['2025-12-29','18:30','19:30'],
+  ['2025-12-30','17:00','18:00'],['2025-12-30','18:00','19:00'],
+  ['2026-02-15','17:00','18:00'],['2026-02-15','18:00','19:00'],
+  ['2026-02-15','19:00','20:00'],['2026-03-10','17:00','18:00']
+];
+obsRaw.forEach(([date, start, end]) => {
+  SEED_TEACHING.push({ id: uid(), category: 'Observation', date, start, end, hours: calcHours(start, end) });
+});
+
+const privateRaw = [
+  ['2026-01-14','19:30','20:30'],['2026-01-17','12:00','13:00'],
+  ['2026-01-18','16:30','17:30'],['2026-01-21','18:30','19:30'],
+  ['2026-01-24','12:00','13:00'],['2026-01-25','16:30','17:30'],
+  ['2026-01-25','17:30','18:30'],['2026-01-28','18:30','19:30'],
+  ['2026-02-04','18:30','19:30'],['2026-02-07','12:00','13:00'],
+  ['2026-02-08','16:30','17:30'],['2026-02-08','17:30','18:30'],
+  ['2026-02-11','18:30','19:30'],['2026-02-14','12:00','13:00'],
+  ['2026-02-21','12:00','13:00']
+];
+privateRaw.forEach(([date, start, end]) => {
+  SEED_TEACHING.push({ id: uid(), category: 'Private Classes', date, start, end, hours: calcHours(start, end) });
+});
+
+const groupRaw = [
+  ['2026-02-21','13:00','14:00'],['2026-02-22','16:30','17:30'],
+  ['2026-02-22','17:30','18:30'],['2026-02-28','13:00','14:00'],
+  ['2026-03-01','16:30','17:30'],['2026-03-07','12:00','13:00'],
+  ['2026-03-07','13:00','14:00'],['2026-03-08','16:30','17:30'],
+  ['2026-03-11','18:30','19:30'],['2026-03-14','12:00','13:00'],
+  ['2026-03-14','13:00','14:00'],['2026-03-21','12:00','13:00'],
+  ['2026-03-21','13:00','14:00'],['2026-03-22','16:30','17:30'],
+  ['2026-03-22','17:30','18:30'],['2026-03-28','12:00','13:00'],
+  ['2026-03-28','13:00','14:00'],['2026-03-29','16:30','17:30'],
+  ['2026-03-29','17:30','18:30'],['2026-02-22','16:30','17:30'],
+  ['2026-02-22','17:30','18:30'],['2026-03-01','16:30','17:30'],
+  ['2026-03-07','12:00','13:00'],['2026-03-07','13:00','14:00'],
+  ['2026-03-08','16:30','17:30'],['2026-03-11','18:30','19:30'],
+  ['2026-03-14','12:00','13:00'],['2026-03-14','13:00','14:00'],
+  ['2026-03-21','12:00','13:00'],['2026-03-21','13:00','14:00'],
+  ['2026-03-22','16:30','17:30'],['2026-03-22','17:30','18:30'],
+  ['2026-03-28','12:00','13:00'],['2026-03-28','13:00','14:00']
+];
+groupRaw.forEach(([date, start, end]) => {
+  SEED_TEACHING.push({ id: uid(), category: 'Group Reformer', date, start, end, hours: calcHours(start, end) });
+});
+
+SEED_TEACHING.push({ id: uid(), category: 'Assistant Teaching', date: '2026-02-15', start: '18:00', end: '19:00', hours: 1 });
+
+const practiceRaw = [
+  ['2025-09-06','07:00','08:00','Mikaela'],['2025-09-07','11:00','12:00','Sabrina'],
+  ['2025-09-08','11:00','12:00','Megan'],['2025-09-10','07:30','08:30','Lynn'],
+  ['2025-09-11','09:00','10:00','Taylor'],['2025-09-12','12:00','13:00','Ryo'],
+  ['2025-09-14','11:00','12:00','Sabrina'],['2025-09-16','07:00','08:00','Mikaela'],
+  ['2025-09-17','07:30','08:30','Kerri'],['2025-09-17','10:00','11:00','Kerri'],
+  ['2025-09-19','07:00','08:00','Taylor'],['2025-09-19','10:00','11:00','Mary'],
+  ['2025-09-21','11:00','12:00','Sabrina'],['2025-09-22','12:00','13:00','Megan'],
+  ['2025-09-24','07:00','08:00','Kerri'],['2025-09-28','11:00','12:00','Sabrina'],
+  ['2025-10-06','18:30','19:30','Sabrina'],['2025-10-09','07:00','08:00','Taylor'],
+  ['2025-10-14','12:00','13:00','Mary'],['2025-10-16','12:00','13:00','Taylor'],
+  ['2025-10-19','11:00','12:00','Sabrina'],['2025-10-21','19:00','20:00','Mary'],
+  ['2025-10-28','19:00','20:00','Mary'],['2025-11-04','19:00','20:00','Mary'],
+  ['2025-11-07','17:30','18:30','Sabrina'],['2025-11-09','11:00','12:00','Sabrina'],
+  ['2025-11-12','17:30','18:30','Mikaela'],['2025-11-14','17:30','18:30','Sabrina'],
+  ['2025-11-16','10:00','11:00','Sarah'],['2025-11-21','17:30','18:30','Sabrina'],
+  ['2025-11-23','11:00','12:00','Sabrina'],['2025-12-08','17:30','18:30','Elysa'],
+  ['2025-12-09','15:30','16:30','Ryo'],['2025-12-11','07:00','08:00','Taylor'],
+  ['2025-12-11','15:30','16:30','Ryo'],['2025-12-15','17:30','18:30','Elysa'],
+  ['2025-12-17','17:30','18:30','Mandy'],['2025-12-19','17:30','18:30','Sabrina'],
+  ['2025-12-21','10:00','11:00','Sarah'],['2025-12-22','17:30','18:30','Sabrina'],
+  ['2025-12-24','10:00','11:00','Lynn'],['2025-12-26','12:00','13:00','Lynn'],
+  ['2025-12-26','17:30','18:30','Sabrina'],['2025-12-31','12:00','13:00','Mary'],
+  ['2025-01-02','12:00','13:00','Taylor'],['2025-01-07','12:00','13:00','Mary'],
+  ['2026-01-02','12:30','13:30','Kerri'],['2026-01-05','17:30','18:30','Elysa'],
+  ['2026-01-11','11:00','12:00','Mary'],['2026-01-15','17:30','18:30','Sabrina'],
+  ['2026-01-18','11:00','12:00','Sabrina'],['2026-01-19','11:00','12:00','Mary'],
+  ['2026-01-22','17:30','18:30','Sabrina'],['2026-01-23','17:30','18:30','Sabrina'],
+  ['2026-01-26','17:30','18:30','Elysa'],['2026-01-29','18:30','19:30','Sabrina'],
+  ['2026-02-08','11:00','12:00','Sarah'],['2026-02-13','17:30','18:30','Sabrina'],
+  ['2026-02-18','18:30','19:30','Christine'],['2026-02-20','17:30','18:30','Sabrina'],
+  ['2026-02-22','11:00','12:00','Sabrina'],['2026-02-25','18:30','19:30','Christine'],
+  ['2026-03-02','17:30','18:30','Elysa'],['2026-03-06','17:30','18:30','Sabrina'],
+  ['2026-03-09','17:30','18:30','Elysa'],['2026-03-10','19:00','20:00','Mary']
+];
+practiceRaw.forEach(([date, start, end, instructor]) => {
+  SEED_PRACTICE.push({ id: uid(), category: 'Reformer', date, start, end, hours: calcHours(start, end), instructor });
+});
+
+let stored = loadData();
+const state = {
+  teaching: stored.teaching.length ? stored.teaching : SEED_TEACHING,
+  practice: stored.practice.length ? stored.practice : SEED_PRACTICE,
+  activeTab: 'dashboard',
+  showTForm: false,
+  showPForm: false,
+  teachingFilter: 'All',
+  practiceFilter: 'All'
+};
+if (!stored.teaching.length) saveData();
+
+function totalHours(arr) { return arr.reduce((s, r) => s + (r.hours || 0), 0); }
+function hoursBy(arr, cat) { return totalHours(arr.filter(r => r.category === cat)); }
+function countBy(arr, cat) { return arr.filter(r => r.category === cat).length; }
+
+function setTab(tab) {
+  state.activeTab = tab;
+  state.showTForm = false;
+  state.showPForm = false;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => { if (b.textContent.toLowerCase().includes(tab)) b.classList.add('active'); });
+  ['dashboard','teaching','practice'].forEach(t => {
+    document.getElementById(t + '-tab').classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'teaching') renderTeaching();
+  if (tab === 'practice') renderPractice();
+}
+
+function renderDashboard() {
+  const t = state.teaching, p = state.practice;
+  const tTotal = totalHours(t), pTotal = totalHours(p);
+  document.getElementById('dashboard-tab').innerHTML = `
+    <div class="section-label">Teaching hours</div>
+    <div class="stat-grid">
+      ${TEACHING_CATS.map(c => `
+        <div class="stat-card">
+          <div class="stat-lbl">${c}</div>
+          <div class="stat-val">${hoursBy(t,c).toFixed(1)}</div>
+          <div class="stat-sessions">${countBy(t,c)} sessions</div>
+        </div>`).join('')}
+      <div class="stat-card total">
+        <div class="stat-lbl">Total teaching</div>
+        <div class="stat-val">${tTotal.toFixed(1)}</div>
+        <div class="stat-sessions">all categories</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="section-label">Personal practice</div>
+    <div class="stat-grid">
+      ${PRACTICE_CATS.map(c => `
+        <div class="stat-card">
+          <div class="stat-lbl">${c}</div>
+          <div class="stat-val">${hoursBy(p,c).toFixed(1)}</div>
+          <div class="stat-sessions">${countBy(p,c)} sessions</div>
+        </div>`).join('')}
+      <div class="stat-card total">
+        <div class="stat-lbl">Total practice</div>
+        <div class="stat-val">${pTotal.toFixed(1)}</div>
+        <div class="stat-sessions">all categories</div>
+      </div>
+    </div>`;
+}
+
+function renderTeaching() {
+  const filter = state.teachingFilter;
+  const rows = [...state.teaching]
+    .filter(r => filter === 'All' || r.category === filter)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  document.getElementById('teaching-tab').innerHTML = `
+    <div class="table-header">
+      <div class="section-label" style="margin:0;border:none;">Teaching sessions</div>
+      <button class="add-btn" onclick="toggleTForm()">+ Add session</button>
+    </div>
+    ${state.showTForm ? `
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group"><label>Category</label>
+          <select id="t-cat" onchange="toggleInstructorField(this.value)">${TEACHING_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="t-date"></div>
+        <div class="form-group"><label>Start time</label><input type="time" id="t-start"></div>
+        <div class="form-group"><label>End time</label><input type="time" id="t-end"></div>
+        <div class="form-group hidden" id="t-instructor-wrap"><label>Instructor</label><input type="text" id="t-instructor" placeholder="Name"></div>
+      </div>
+      <div class="form-actions">
+        <button class="save-btn" onclick="saveTeaching()">Save</button>
+        <button class="cancel-btn" onclick="toggleTForm()">Cancel</button>
+      </div>
+    </div>` : ''}
+    <div class="filter-row">
+      ${['All', ...TEACHING_CATS].map(c => `<button class="filter-btn ${filter===c?'active':''}" onclick="setTFilter('${c}')">${c}</button>`).join('')}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:16%">Date</th>
+          <th style="width:24%">Category</th>
+          <th style="width:18%">Instructor</th>
+          <th style="width:13%">Start</th>
+          <th style="width:13%">End</th>
+          <th style="width:10%">Hours</th>
+          <th style="width:6%"></th>
+        </tr></thead>
+        <tbody>${rows.length ? rows.map(r => `<tr>
+          <td>${fmtDate(r.date)}</td>
+          <td><span class="cat-pill">${r.category}</span></td>
+          <td>${r.instructor || '—'}</td>
+          <td>${fmt12(r.start)}</td><td>${fmt12(r.end)}</td>
+          <td>${r.hours.toFixed(1)}</td>
+          <td><button class="del-btn" onclick="deleteTeaching('${r.id}')">×</button></td>
+        </tr>`).join('') : `<tr><td colspan="6"><div class="empty-state">No sessions logged yet</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderPractice() {
+  const filter = state.practiceFilter;
+  const rows = [...state.practice]
+    .filter(r => filter === 'All' || r.category === filter)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  document.getElementById('practice-tab').innerHTML = `
+    <div class="table-header">
+      <div class="section-label" style="margin:0;border:none;">Practice sessions</div>
+      <button class="add-btn" onclick="togglePForm()">+ Add session</button>
+    </div>
+    ${state.showPForm ? `
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group"><label>Category</label>
+          <select id="p-cat">${PRACTICE_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="p-date"></div>
+        <div class="form-group"><label>Start time</label><input type="time" id="p-start"></div>
+        <div class="form-group"><label>End time</label><input type="time" id="p-end"></div>
+        <div class="form-group"><label>Instructor</label><input type="text" id="p-instructor" placeholder="Name"></div>
+      </div>
+      <div class="form-actions">
+        <button class="save-btn" onclick="savePractice()">Save</button>
+        <button class="cancel-btn" onclick="togglePForm()">Cancel</button>
+      </div>
+    </div>` : ''}
+    <div class="filter-row">
+      ${['All', ...PRACTICE_CATS].map(c => `<button class="filter-btn ${filter===c?'active':''}" onclick="setPFilter('${c}')">${c}</button>`).join('')}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:16%">Date</th>
+          <th style="width:18%">Category</th>
+          <th style="width:22%">Instructor</th>
+          <th style="width:14%">Start</th>
+          <th style="width:14%">End</th>
+          <th style="width:10%">Hours</th>
+          <th style="width:6%"></th>
+        </tr></thead>
+        <tbody>${rows.length ? rows.map(r => `<tr>
+          <td>${fmtDate(r.date)}</td>
+          <td><span class="cat-pill">${r.category}</span></td>
+          <td>${r.instructor || '—'}</td>
+          <td>${fmt12(r.start)}</td><td>${fmt12(r.end)}</td>
+          <td>${r.hours.toFixed(1)}</td>
+          <td><button class="del-btn" onclick="deletePractice('${r.id}')">×</button></td>
+        </tr>`).join('') : `<tr><td colspan="7"><div class="empty-state">No sessions logged yet</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function toggleTForm() { state.showTForm = !state.showTForm; renderTeaching(); }
+function togglePForm() { state.showPForm = !state.showPForm; renderPractice(); }
+
+function toggleInstructorField(cat) {
+  const wrap = document.getElementById('t-instructor-wrap');
+  if (wrap) wrap.classList.toggle('hidden', cat !== 'Assistant Teaching');
+}
+
+function setTFilter(f) { state.teachingFilter = f; renderTeaching(); }
+function setPFilter(f) { state.practiceFilter = f; renderPractice(); }
+
+function saveTeaching() {
+  const cat = document.getElementById('t-cat').value;
+  const date = document.getElementById('t-date').value;
+  const start = document.getElementById('t-start').value;
+  const end = document.getElementById('t-end').value;
+  const instructorEl = document.getElementById('t-instructor');
+  const instructor = instructorEl ? instructorEl.value : '';
+  if (!date || !start || !end) { alert('Please fill in date, start time, and end time.'); return; }
+  state.teaching.push({ id: uid(), category: cat, date, start, end, hours: calcHours(start, end), instructor });
+  saveData();
+  state.showTForm = false;
+  renderTeaching();
+}
+
+function savePractice() {
+  const cat = document.getElementById('p-cat').value;
+  const date = document.getElementById('p-date').value;
+  const start = document.getElementById('p-start').value;
+  const end = document.getElementById('p-end').value;
+  const instructor = document.getElementById('p-instructor').value;
+  if (!date || !start || !end) { alert('Please fill in date, start time, and end time.'); return; }
+  state.practice.push({ id: uid(), category: cat, date, start, end, hours: calcHours(start, end), instructor });
+  saveData();
+  state.showPForm = false;
+  renderPractice();
+}
+
+function deleteTeaching(id) {
+  if (!confirm('Remove this session?')) return;
+  state.teaching = state.teaching.filter(r => r.id !== id);
+  saveData();
+  renderTeaching();
+}
+
+function deletePractice(id) {
+  if (!confirm('Remove this session?')) return;
+  state.practice = state.practice.filter(r => r.id !== id);
+  saveData();
+  renderPractice();
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
